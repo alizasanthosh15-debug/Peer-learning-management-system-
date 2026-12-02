@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="Two students exchanging knowledge">
+  <rect width="480" height="320" fill="#EFE9DA"/>
+  <circle cx="150" cy="150" r="58" fill="#1F2A44"/>
+  <circle cx="330" cy="150" r="58" fill="#C89B3C"/>
+  <rect x="110" y="205" width="80" height="70" rx="10" fill="#1F2A44"/>
+  <rect x="290" y="205" width="80" height="70" rx="10" fill="#C89B3C"/>
+  <path d="M208 150 h64" stroke="#3E4C6D" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round"/>
+  <path d="M255 130 l25 20 l-25 20 z" fill="#3E4C6D"/>
+  <path d="M225 170 l-25 -20 l25 -20 z" fill="#3E4C6D"/>
+  <text x="240" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#1F2A44">skill ⇄ skill</text>
+</svg>

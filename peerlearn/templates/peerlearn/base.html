@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PeerLearn{% endblock %}</title>
+  <!-- One shared stylesheet, loaded with Django's static tag instead of a relative path -->
+  <link rel="stylesheet" href="{% static 'peerlearn/css/style.css' %}">
+</head>
+<body>
+
+  <!-- ========== HEADER + NAVIGATION (shared by every page) ========== -->
+  <header class="site-header">
+    <div class="container">
+      <p class="brand">Peer<span>Learn</span></p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Home</a></li>
+          <li><a href="{% url 'skills' %}" {% if request.resolver_match.url_name == 'skills' %}class="active"{% endif %}>Explore Skills</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'category_list' %}" {% if 'category_' in request.resolver_match.url_name %}class="active"{% endif %}>Categories</a></li>
+            <li><a href="{% url 'skill_catalog_list' %}" {% if 'skill_catalog_' in request.resolver_match.url_name %}class="active"{% endif %}>Skill Catalog</a></li>
+            <li><a href="{% url 'review_list' %}" {% if 'review_' in request.resolver_match.url_name %}class="active"{% endif %}>Reviews</a></li>
+            {% if not user.is_staff %}
+              <li><a href="{% url 'incoming_session_requests' %}" {% if request.resolver_match.url_name == 'incoming_session_requests' %}class="active"{% endif %}>Incoming Requests</a></li>
+              <li><a href="{% url 'my_session_requests' %}" {% if request.resolver_match.url_name == 'my_session_requests' %}class="active"{% endif %}>My Session Requests</a></li>
+            {% endif %}
+          {% endif %}
+          <li><a href="{% url 'session' %}" {% if request.resolver_match.url_name == 'session' %}class="active"{% endif %}>Book / Offer Session</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>My Dashboard</a></li>
+            <li><a href="{% url 'files' %}" {% if request.resolver_match.url_name == 'files' %}class="active"{% endif %}>My Files</a></li>
+            {# Only staff accounts see this link; the admin site checks staff status again on its own #}
+            {% if user.is_staff %}
+              <li><a href="{% url 'admin_dashboard' %}">Manage</a></li>
+              <li><a href="{% url 'admin:index' %}">Admin Panel</a></li>
+            {% endif %}
+            <li><span class="nav-user">Hi, {{ user.username }}</span></li>
+            <li><a href="{% url 'login' %}">Switch account</a></li>
+            <li>
+              <!-- Logout must be a POST form (with a CSRF token) in current Django versions -->
+              <form method="post" action="{% url 'logout' %}" class="nav-form">
+                {% csrf_token %}
+                <button type="submit" class="nav-button">Log out</button>
+              </form>
+            </li>
+          {% else %}
+            <li><a href="{% url 'login' %}" {% if request.resolver_match.url_name == 'login' %}class="active"{% endif %}>Log in</a></li>
+            <li><a href="{% url 'signup' %}" {% if request.resolver_match.url_name == 'signup' %}class="active"{% endif %}>Sign up</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {# One-time messages set in views with messages.success(...) #}
+    {% if messages %}
+      <ul class="messages container" role="status">
+        {% for message in messages %}
+          <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 PeerLearn — a student project at Christ University.</p>
+      <p><a href="{% url 'session' %}">Offer your first session &rarr;</a></p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

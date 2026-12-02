@@ -1,0 +1,96 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Incoming Session Requests — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Incoming Session Requests</h1>
+      <p class="section-intro">
+        Review requests for sessions with skills you offer. Only requests for your own offers appear here.
+      </p>
+
+      <nav class="table-actions" aria-label="Filter incoming requests by status">
+        <a class="btn {% if not status_filter %}btn-primary{% else %}btn-secondary{% endif %}"
+           href="{% url 'incoming_session_requests' %}"
+           {% if not status_filter %}aria-current="page"{% endif %}>All</a>
+        {% for status_value, status_label in status_choices %}
+          <a class="btn {% if status_filter == status_value %}btn-primary{% else %}btn-secondary{% endif %}"
+             href="?status={{ status_value }}"
+             {% if status_filter == status_value %}aria-current="page"{% endif %}>{{ status_label }}</a>
+        {% endfor %}
+      </nav>
+
+      {% if incoming_requests %}
+        <div class="table-wrapper">
+          <table>
+            <caption>Requests from learners for your skill offers</caption>
+            <thead>
+              <tr>
+                <th scope="col">Learner</th>
+                <th scope="col">Skill</th>
+                <th scope="col">Date</th>
+                <th scope="col">Time</th>
+                <th scope="col">Mode</th>
+                <th scope="col">Message</th>
+                <th scope="col">Attachments</th>
+                <th scope="col">Conversation</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in incoming_requests %}
+                <tr>
+                  <td>{{ item.learner.get_full_name|default:item.learner.username }}</td>
+                  <td>{{ item.offer.skill.name }}</td>
+                  <td>{{ item.session_date|date:"d M Y" }}</td>
+                  <td>{{ item.session_time|time:"H:i" }}</td>
+                  <td>{{ item.get_mode_display }}</td>
+                  <td>{{ item.message|default:"—" }}</td>
+                  <td>
+                    {% for attachment in item.files.all %}
+                      <a class="table-link" href="{% url 'file_download' attachment.pk %}">{{ attachment.original_name }}</a><br>
+                    {% empty %}
+                      None
+                    {% endfor %}
+                    <a class="table-link" href="{% url 'files' %}?session_request={{ item.pk }}">Upload material</a>
+                  </td>
+                  <td><a class="btn btn-secondary" href="{% url 'session_request_conversation' item.pk %}">Open</a></td>
+                  <td><strong>{{ item.get_status_display }}</strong></td>
+                  <td>
+                    {% if item.status == "pending" %}
+                      <div class="form-actions">
+                        <form method="post" action="{% url 'session_request_update' item.pk 'accept' %}">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-primary">Accept</button>
+                        </form>
+                        <form method="post" action="{% url 'session_request_update' item.pk 'decline' %}">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-secondary">Decline</button>
+                        </form>
+                      </div>
+                    {% elif item.status == "accepted" %}
+                      <form method="post" action="{% url 'session_request_update' item.pk 'complete' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Mark as Completed</button>
+                      </form>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {% if status_filter %}
+          <p>No {{ status_filter|title }} session requests.</p>
+        {% else %}
+          <p>No incoming session requests yet.</p>
+          <p><a class="btn btn-secondary" href="{% url 'skills' %}">Explore skill offers</a></p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

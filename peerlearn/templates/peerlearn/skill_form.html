@@ -1,0 +1,29 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}{{ heading }} — PeerLearn{% endblock %}
+
+{% block content %}
+    <section>
+      <div class="container">
+        <h1>{{ heading }}</h1>
+        <p class="section-intro">Choose an existing skill and describe the session you offer.</p>
+
+        <form class="session-form" method="post">
+          {% csrf_token %}
+
+          {{ form.non_field_errors }}
+          {% for field in form %}
+            <div class="form-row">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {{ field.errors }}
+            </div>
+          {% endfor %}
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            <a href="{% url 'skills' %}" class="btn btn-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </section>
+{% endblock %}

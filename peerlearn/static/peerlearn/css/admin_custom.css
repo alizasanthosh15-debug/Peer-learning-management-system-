@@ -1,0 +1,518 @@
+/* =========================================================
+   PeerLearn — Django admin theme (matches the main site)
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap');
+
+:root,
+html[data-theme="light"],
+html[data-theme="dark"],
+html[data-theme="auto"] {
+  --primary: #1F2A44;
+  --secondary: #1F2A44;
+  --accent: #C89B3C;
+  --primary-fg: #FFFFFF;
+  --body-fg: #1F2A44;
+  --body-bg: #FAF7EF;
+  --body-quiet-color: #3E4C6D;
+  --body-loud-color: #1F2A44;
+  --header-color: #F1EDE1;
+  --header-branding-color: #FFFFFF;
+  --header-bg: #1F2A44;
+  --header-link-color: #F1EDE1;
+  --breadcrumbs-fg: #E9D9B3;
+  --breadcrumbs-link-fg: #FFFFFF;
+  --breadcrumbs-bg: #3E4C6D;
+  --link-fg: #3E4C6D;
+  --link-hover-color: #A87F2A;
+  --link-selected-fg: #A87F2A;
+  --hairline-color: #E3DCC9;
+  --border-color: #E3DCC9;
+  --darkened-bg: #F3EEDF;
+  --selected-bg: #E9D9B3;
+  --selected-row: #E9D9B3;
+  --button-fg: #FFFFFF;
+  --button-bg: #1F2A44;
+  --button-hover-bg: #3E4C6D;
+  --default-button-bg: #1F2A44;
+  --default-button-hover-bg: #3E4C6D;
+  --close-button-bg: #3E4C6D;
+  --close-button-hover-bg: #1F2A44;
+  --delete-button-bg: #B3493A;
+  --delete-button-hover-bg: #8F3629;
+  --object-tools-fg: #1F2A44;
+  --object-tools-bg: #C89B3C;
+  --object-tools-hover-bg: #E9D9B3;
+  --error-fg: #B3493A;
+  --message-success-bg: #E9D9B3;
+  --message-warning-bg: #F6EBC8;
+  --message-error-bg: #F6DEDA;
+}
+
+body {
+  font-family: 'Work Sans', Arial, sans-serif;
+}
+
+h1, h2, h3,
+#site-name a:link,
+#site-name a:visited {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+#header {
+  border-bottom: 4px solid #C89B3C;
+}
+
+#site-name a:link,
+#site-name a:visited {
+  color: #FFFFFF;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+#site-name span {
+  color: #C89B3C;
+}
+
+.module,
+#container .login,
+.login #container {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.module {
+  border: 1px solid #E3DCC9;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button,
+.object-tools a:link,
+.object-tools a:visited {
+  border-radius: 10px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select,
+textarea {
+  border-radius: 6px;
+  font-family: 'Work Sans', Arial, sans-serif;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #C89B3C;
+  outline-offset: 1px;
+}
+
+#result_list tbody tr:hover {
+  background-color: #E9D9B3;
+}
+
+.peerlearn-admin-dashboard {
+  color: #1F2A44;
+}
+
+body.peerlearn-admin-page #content {
+  width: auto;
+  max-width: none;
+}
+
+#content-main.peerlearn-admin-dashboard {
+  float: none;
+  width: 100%;
+}
+
+.peerlearn-dashboard-hero {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border-left: 5px solid #C89B3C;
+  border-radius: 10px;
+  background: #1F2A44;
+  color: #FFFFFF;
+}
+
+.peerlearn-dashboard-hero h1 {
+  margin: 0 0 0.4rem;
+  color: #FFFFFF;
+}
+
+.peerlearn-dashboard-hero p {
+  margin: 0;
+  color: #F1EDE1;
+}
+
+.peerlearn-dashboard-section {
+  margin: 1.5rem 0;
+}
+
+.peerlearn-section-heading {
+  margin-bottom: 1rem;
+}
+
+.peerlearn-section-heading h2,
+.peerlearn-dashboard-section > h2 {
+  margin: 0 0 0.35rem;
+  color: #1F2A44;
+}
+
+.peerlearn-section-heading p {
+  margin: 0;
+  color: #3E4C6D;
+}
+
+.peerlearn-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.peerlearn-summary-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #E3DCC9;
+  border-left: 4px solid #C89B3C;
+  border-radius: 10px;
+  background: #FFFEFA;
+  box-shadow: 0 4px 12px rgba(31, 42, 68, 0.06);
+}
+
+.peerlearn-summary-card span {
+  color: #3E4C6D;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.peerlearn-summary-card strong {
+  color: #1F2A44;
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.peerlearn-module-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.peerlearn-module-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.1rem;
+  border: 1px solid #E3DCC9;
+  border-top: 3px solid #C89B3C;
+  border-radius: 10px;
+  background: #FFFEFA;
+  box-shadow: 0 4px 12px rgba(31, 42, 68, 0.08);
+}
+
+.peerlearn-module-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.peerlearn-module-icon {
+  color: #A87F2A;
+  font-size: 1.4rem;
+}
+
+.peerlearn-count {
+  color: #3E4C6D;
+  font-size: 0.85rem;
+}
+
+.peerlearn-count-value {
+  color: #1F2A44;
+  font-size: 1.3rem;
+}
+
+.peerlearn-module-card h3 {
+  margin: 0 0 0.4rem;
+  color: #1F2A44;
+}
+
+.peerlearn-module-description {
+  flex: 1;
+  margin: 0 0 1rem;
+  color: #3E4C6D;
+}
+
+.peerlearn-module-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.peerlearn-admin-button {
+  display: inline-block;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #1F2A44;
+  border-radius: 7px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.peerlearn-admin-button-primary {
+  border-color: #C89B3C;
+  background: #C89B3C;
+  color: #1F2A44 !important;
+}
+
+.peerlearn-admin-button-primary:hover {
+  background: #A87F2A;
+  color: #FFFFFF !important;
+}
+
+.peerlearn-admin-button-secondary {
+  color: #1F2A44 !important;
+}
+
+.peerlearn-admin-button-secondary:hover {
+  background: #1F2A44;
+  color: #FFFFFF !important;
+}
+
+.peerlearn-charts-grid,
+.peerlearn-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.peerlearn-chart-card,
+.peerlearn-activity-card {
+  min-width: 0;
+  padding: 1.1rem;
+  border: 1px solid #E3DCC9;
+  border-radius: 10px;
+  background: #FFFEFA;
+  box-shadow: 0 4px 12px rgba(31, 42, 68, 0.06);
+}
+
+.peerlearn-chart-card h3,
+.peerlearn-activity-card h3 {
+  margin: 0 0 1rem;
+  color: #1F2A44;
+  font-size: 1rem;
+}
+
+.peerlearn-bar-chart {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.peerlearn-bar-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(80px, 2fr) 2rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.peerlearn-bar-label {
+  overflow-wrap: anywhere;
+  color: #3E4C6D;
+  font-size: 0.85rem;
+}
+
+.peerlearn-bar-track {
+  display: block;
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #F1EDE1;
+}
+
+.peerlearn-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  transition: width 180ms ease;
+}
+
+.peerlearn-bar-fill-status {
+  background: #C89B3C;
+}
+
+.peerlearn-bar-fill-category {
+  background: #3E4C6D;
+}
+
+.peerlearn-bar-value {
+  color: #1F2A44;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.peerlearn-empty-state {
+  margin: 0;
+  color: #3E4C6D;
+}
+
+.peerlearn-activity-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peerlearn-activity-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #E3DCC9;
+}
+
+.peerlearn-activity-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.peerlearn-activity-list a {
+  color: #1F2A44;
+  font-weight: 600;
+}
+
+.peerlearn-activity-list a:hover {
+  color: #A87F2A;
+}
+
+.peerlearn-activity-list p {
+  margin: 0.2rem 0 0;
+  color: #3E4C6D;
+  font-size: 0.82rem;
+}
+
+.peerlearn-status {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #F1EDE1;
+  color: #1F2A44;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.peerlearn-status-accepted,
+.peerlearn-status-completed {
+  background: #E5F0E9;
+  color: #245B43;
+}
+
+.peerlearn-status-declined {
+  background: #F6DEDA;
+  color: #8F3629;
+}
+
+.peerlearn-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.peerlearn-auth-section,
+.peerlearn-recent-actions,
+.peerlearn-admin-fallback {
+  padding: 1rem;
+  border: 1px solid #E3DCC9;
+  border-radius: 10px;
+  background: #FFFEFA;
+}
+
+.peerlearn-auth-links {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.peerlearn-auth-link {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid #E3DCC9;
+}
+
+.peerlearn-recent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peerlearn-recent-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid #E3DCC9;
+}
+
+.peerlearn-recent-item span {
+  color: #3E4C6D;
+  font-size: 0.85rem;
+}
+
+.peerlearn-admin-fallback summary {
+  color: #1F2A44;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .peerlearn-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .peerlearn-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .peerlearn-charts-grid,
+  .peerlearn-recent-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .peerlearn-summary-grid,
+  .peerlearn-module-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .peerlearn-dashboard-hero {
+    padding: 1.15rem;
+  }
+
+  .peerlearn-bar-row {
+    grid-template-columns: minmax(80px, 1fr) minmax(60px, 2fr) 1.75rem;
+    gap: 0.45rem;
+  }
+
+  .peerlearn-activity-list li {
+    flex-direction: column;
+  }
+
+  .peerlearn-auth-link,
+  .peerlearn-recent-item {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

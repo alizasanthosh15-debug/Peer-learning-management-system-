@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Laptop screen showing code brackets">
+  <rect width="400" height="260" fill="#1F2A44"/>
+  <rect x="40" y="40" width="320" height="180" rx="8" fill="#F7F4EC"/>
+  <text x="70" y="150" font-family="Menlo, Consolas, monospace" font-size="60" fill="#C89B3C">&lt;/&gt;</text>
+</svg>

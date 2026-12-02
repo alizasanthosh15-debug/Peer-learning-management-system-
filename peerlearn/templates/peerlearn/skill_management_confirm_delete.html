@@ -1,0 +1,19 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Delete Skill — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Delete this skill?</h1>
+      <p class="section-intro">
+        You are about to delete <strong>{{ skill.name }}</strong> ({{ skill.category.name }}).
+        Skills with existing offers cannot be deleted.
+      </p>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a href="{% url 'skill_catalog_list' %}" class="btn btn-secondary">Cancel</a>
+      </form>
+    </div>
+  </section>
+{% endblock %}

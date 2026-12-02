@@ -1,0 +1,21 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Cancel Session Request — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Cancel Session Request?</h1>
+      <p class="section-intro">
+        Cancel your Pending request for {{ session_request.offer.skill.name }} on
+        {{ session_request.session_date|date:"d M Y" }} at
+        {{ session_request.session_time|time:"H:i" }}? Its status will change to Cancelled.
+      </p>
+
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Cancel Request</button>
+        <a href="{% url 'my_session_requests' %}" class="btn btn-secondary">Keep Request</a>
+      </form>
+    </div>
+  </section>
+{% endblock %}

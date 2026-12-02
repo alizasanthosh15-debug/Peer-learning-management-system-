@@ -1,0 +1,133 @@
+{% extends 'peerlearn/base.html' %}
+{% load static %}
+{% block title %}Explore Skills — PeerLearn{% endblock %}
+
+{% block content %}
+
+    <section>
+      <div class="container">
+        <h1>Explore Skills</h1>
+        <p class="section-intro">
+          Browse skills currently offered by students across campus. Find someone to learn
+          from, then head to the booking page to request a session.
+        </p>
+
+        <h2>Categories</h2>
+        <ul class="styled-list">
+          {% for category in categories %}
+            <li>{{ category.name }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== SKILLS TABLE (rows come from the database) ========== -->
+    <section class="alt-bg">
+      <div class="container">
+        <h2>Available sessions this week</h2>
+        <form id="skill-search-form" class="session-form" method="get"
+              action="{% url 'skills' %}" data-api-url="{% url 'skills_api' %}">
+          <div class="form-row">
+            <label for="skill-search">Search skills</label>
+            <input id="skill-search" type="search" name="q" value="{{ search_query }}"
+                   placeholder="Search skills, categories or descriptions">
+          </div>
+          <div class="form-row">
+            <label for="skill-category">Filter by category</label>
+            <select id="skill-category" name="category">
+              <option value="">All categories</option>
+              {% for category in categories %}
+                <option value="{{ category.pk }}"
+                        {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>
+                  {{ category.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+        <p id="skill-results-status" role="status" aria-live="polite"></p>
+        <p class="table-actions">
+          <a href="{% url 'skill_create' %}" class="btn btn-primary">Offer a skill</a>
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <caption>Students currently offering sessions</caption>
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">Skill</th>
+                <th scope="col">Category</th>
+                <th scope="col">Skill Level</th>
+                <th scope="col">Session Duration</th>
+                <th scope="col">Time Credits</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="skill-offers-results">
+              {% for offer in offers %}
+              <tr>
+                <td>{{ offer.student_name }}</td>
+                <td>
+                  {{ offer.skill_name }}
+                  {% if offer.description %}<small class="cell-note">{{ offer.description }}</small>{% endif %}
+                </td>
+                <td>{{ offer.get_category_display }}</td>
+                <td>{{ offer.get_level_display }}</td>
+                <td>{{ offer.get_duration_minutes_display }}</td>
+                <td>{{ offer.time_credits }}</td>
+                <td>
+                  {# Edit / Delete are shown only to the person who created the row #}
+                  {% if offer.teacher_id and offer.teacher_id == user.id or user.is_staff %}
+                    <a class="table-link" href="{% url 'skill_update' offer.pk %}">Edit</a> |
+                    <a class="table-link" href="{% url 'skill_delete' offer.pk %}">Delete</a>
+                  {% elif user.is_authenticated and not user.is_staff %}
+                    <a class="btn btn-primary request-session-button" href="{% url 'session_request_create' offer.pk %}">Request Session</a>
+                  {% else %}
+                    &mdash;
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7">No skills have been listed yet. Be the first to offer one!</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== FEATURED SKILL ARTICLES ========== -->
+    <section>
+      <div class="container">
+        <h2>Featured this week</h2>
+        <div class="card-grid">
+          {% for offer in featured_offers %}
+          <article class="card">
+            <span class="tag">{{ offer.get_category_display }}</span>
+            <img src="{{ offer.image_url }}" alt="Illustration for {{ offer.get_category_display }}">
+            <h3>{{ offer.skill_name }}</h3>
+            <p>{{ offer.description }}</p>
+            {% if user.is_authenticated and not user.is_staff and user.id != offer.teacher_id %}
+              <a href="{% url 'session_request_create' offer.pk %}" class="btn btn-primary">Request Session</a>
+            {% endif %}
+          </article>
+          {% empty %}
+          <p>No featured skills yet. Add a skill with a short description and it will appear here.</p>
+          {% endfor %}
+        </div>
+
+        <aside class="callout">
+          <h3>Learning tip</h3>
+          <p>Come to your first session with one specific question or goal — a focused 30 minutes beats an unstructured hour.</p>
+        </aside>
+      </div>
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'peerlearn/js/skills_search.js' %}" defer></script>
+{% endblock %}

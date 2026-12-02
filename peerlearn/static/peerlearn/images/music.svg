@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Musical note on a warm background">
+  <rect width="400" height="260" fill="#C89B3C"/>
+  <circle cx="150" cy="180" r="26" fill="#1F2A44"/>
+  <circle cx="270" cy="160" r="26" fill="#1F2A44"/>
+  <rect x="174" y="70" width="8" height="112" fill="#1F2A44"/>
+  <rect x="294" y="50" width="8" height="112" fill="#1F2A44"/>
+  <path d="M174 70 L302 50 L302 90 L174 110 Z" fill="#1F2A44"/>
+</svg>

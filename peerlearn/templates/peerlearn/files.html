@@ -1,0 +1,88 @@
+{% extends 'peerlearn/base.html' %}
+{% load static %}
+{% block title %}My Files — PeerLearn{% endblock %}
+
+{% block content %}
+    <section>
+      <div class="container">
+        <h1>{% if staff_view %}Manage Files{% else %}My Files{% endif %}</h1>
+        <p class="section-intro">
+          Upload documents and images, and download them again later.
+          {% if staff_view %}You can view and manage files for all users.{% else %}You can see your own files and materials attached to sessions you participate in.{% endif %}
+          Allowed types: PDF, DOCX, XLSX, CSV, JPG and PNG, up to {{ max_size_mb }} MB each.
+        </p>
+
+        <!-- ========== Upload form (enctype is required for file uploads) ========== -->
+        <form class="session-form" id="upload-form" method="post" enctype="multipart/form-data"
+              action="{% url 'files' %}" data-max-bytes="{{ max_bytes }}" data-allowed="{{ allowed_extensions }}" novalidate>
+          {% csrf_token %}
+
+          <div class="form-row">
+            <label for="file-input">Choose a file</label>
+            {{ form.file }}
+            {{ form.file.errors }}
+          </div>
+          <div class="form-row">
+            <label for="{{ form.session_request.id_for_label }}">{{ form.session_request.label }}</label>
+            {{ form.session_request }}
+            {{ form.session_request.errors }}
+          </div>
+
+          <!-- Filled by files.js when the browser-side check fails. Hidden until then. -->
+          <div id="upload-errors" class="form-feedback error hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Upload file</button>
+          </div>
+        </form>
+
+        <!-- ========== Files visible to the current user ========== -->
+        <h2 class="section-gap">
+          {% if staff_view %}Uploaded files ({{ files|length }}){% else %}Your files and session materials ({{ files|length }}){% endif %}
+        </h2>
+        {% if files %}
+          <div class="table-wrapper">
+            <table>
+              <caption>{% if staff_view %}Uploaded files{% else %}Files available to you{% endif %}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">File name</th>
+                  <th scope="col">Uploaded by</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Size</th>
+                  <th scope="col">Session</th>
+                  <th scope="col">Uploaded</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in files %}
+                <tr>
+                  <td>{{ item.original_name }}</td>
+                  <td>{{ item.owner.get_full_name|default:item.owner.username }}</td>
+                  <td>{{ item.file_type }}</td>
+                  <td>{{ item.size_display }}</td>
+                  <td>{% if item.session_request %}{{ item.session_request.skill }}{% else %}&mdash;{% endif %}</td>
+                  <td>{{ item.uploaded_at|date:"d M Y, H:i" }}</td>
+                  <td>
+                    <a class="btn btn-primary btn-small" href="{% url 'file_download' item.pk %}">Download</a>
+                    {% if staff_view or item.owner_id == user.id %}
+                      <a class="table-link" href="{% url 'file_edit' item.pk %}">Edit</a>
+                      <a class="table-link" href="{% url 'file_delete' item.pk %}">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p>{% if staff_view %}No files have been uploaded yet.{% else %}No files or shared session materials are available yet. Choose a file above to get started.{% endif %}</p>
+        {% endif %}
+      </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'peerlearn/js/files.js' %}" defer></script>
+{% endblock %}

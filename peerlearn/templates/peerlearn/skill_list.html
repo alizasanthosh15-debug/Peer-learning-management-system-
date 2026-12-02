@@ -1,0 +1,48 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Skill Catalog — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Skill Catalog</h1>
+      <p class="section-intro">Browse skills and their categories available on PeerLearn.</p>
+
+      {% if user.is_staff %}
+        <p class="table-actions">
+          <a href="{% url 'skill_catalog_add' %}" class="btn btn-primary">Add Skill</a>
+        </p>
+      {% endif %}
+
+      <div class="table-wrapper">
+        <table>
+          <caption>Available skills</caption>
+          <thead>
+            <tr>
+              <th scope="col">Skill</th>
+              <th scope="col">Category</th>
+              {% if user.is_staff %}<th scope="col">Actions</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for skill in skills %}
+              <tr>
+                <td>{{ skill.name }}</td>
+                <td>{{ skill.category.name }}</td>
+                {% if user.is_staff %}
+                  <td>
+                    <a class="table-link" href="{% url 'skill_catalog_edit' skill.pk %}">Edit</a> |
+                    <a class="table-link" href="{% url 'skill_catalog_delete' skill.pk %}">Delete</a>
+                  </td>
+                {% endif %}
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="{% if user.is_staff %}3{% else %}2{% endif %}">No skills have been added yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

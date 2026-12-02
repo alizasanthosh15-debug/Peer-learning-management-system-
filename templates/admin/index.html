@@ -1,0 +1,268 @@
+{% extends "admin/base_site.html" %}
+{% load i18n log peerlearn_admin %}
+
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard peerlearn-admin-page{% endblock %}
+
+{% block content %}
+{% admin_dashboard_data user as dashboard_data %}
+<div id="content-main" class="peerlearn-admin-dashboard">
+  <section class="peerlearn-dashboard-hero">
+    <h1>Welcome to PeerLearn Admin</h1>
+    <p>Manage learning resources, sessions and community activity from one place.</p>
+  </section>
+
+  <section class="peerlearn-dashboard-section" aria-labelledby="peerlearn-summary-title">
+    <div class="peerlearn-section-heading">
+      <h2 id="peerlearn-summary-title">Overview</h2>
+      <p>Current totals from the PeerLearn database.</p>
+    </div>
+    <div class="peerlearn-summary-grid">
+      {% for item in dashboard_data.summary_cards %}
+        <article class="peerlearn-summary-card">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.count }}</strong>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="peerlearn-dashboard-section" aria-labelledby="peerlearn-modules-title">
+    <div class="peerlearn-section-heading">
+      <h2 id="peerlearn-modules-title">Manage PeerLearn</h2>
+      <p>Choose a module to view existing records or add a new one.</p>
+    </div>
+    <div class="peerlearn-module-grid">
+      {% for app in app_list %}
+        {% if app.app_label == "peerlearn" %}
+          {% for model in app.models %}
+            {% admin_model_count app.app_label model.object_name as record_count %}
+            <article class="peerlearn-module-card">
+              <div class="peerlearn-module-heading">
+                <span class="peerlearn-module-icon" aria-hidden="true">
+                  {% if model.object_name == "Category" %}▦
+                  {% elif model.object_name == "Skill" %}✦
+                  {% elif model.object_name == "SkillOffer" %}↗
+                  {% elif model.object_name == "SessionRequest" %}◷
+                  {% elif model.object_name == "Review" %}★
+                  {% else %}▣{% endif %}
+                </span>
+                <span class="peerlearn-count">
+                  <strong class="peerlearn-count-value">{{ record_count }}</strong> records
+                </span>
+              </div>
+              <h3>
+                {% if model.object_name == "Category" %}Categories
+                {% else %}{{ model.name|title }}{% endif %}
+              </h3>
+              <p class="peerlearn-module-description">
+                {% if model.object_name == "Category" %}
+                  Organize learning topics into easy-to-browse categories.
+                {% elif model.object_name == "Skill" %}
+                  Maintain the skills students can teach and learn.
+                {% elif model.object_name == "SkillOffer" %}
+                  Review skills and session details offered by students.
+                {% elif model.object_name == "SessionRequest" %}
+                  Track learner bookings and their session status.
+                {% elif model.object_name == "Review" %}
+                  View feedback submitted after completed sessions.
+                {% else %}
+                  Manage files uploaded by PeerLearn users.
+                {% endif %}
+              </p>
+              <div class="peerlearn-module-actions">
+                {% if model.add_url %}
+                  <a class="peerlearn-admin-button peerlearn-admin-button-primary" href="{{ model.add_url }}">Add New</a>
+                {% endif %}
+                {% if model.admin_url %}
+                  <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{{ model.admin_url }}">View All</a>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="peerlearn-dashboard-section" aria-labelledby="peerlearn-graphs-title">
+    <div class="peerlearn-section-heading">
+      <h2 id="peerlearn-graphs-title">Learning activity</h2>
+      <p>Live breakdowns from existing session and skill records.</p>
+    </div>
+    <div class="peerlearn-charts-grid">
+      {% if dashboard_data.status_chart %}
+        <article class="peerlearn-chart-card" aria-labelledby="peerlearn-status-title">
+          <h3 id="peerlearn-status-title">Session Requests by Status</h3>
+          <div class="peerlearn-bar-chart">
+            {% for item in dashboard_data.status_chart %}
+              <div class="peerlearn-bar-row">
+                <span class="peerlearn-bar-label">{{ item.label }}</span>
+                <span class="peerlearn-bar-track" aria-hidden="true">
+                  <span class="peerlearn-bar-fill peerlearn-bar-fill-status" style="width: {{ item.width }}%"></span>
+                </span>
+                <strong class="peerlearn-bar-value">{{ item.count }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+        </article>
+      {% endif %}
+
+      {% if perms.peerlearn.view_skill or perms.peerlearn.change_skill %}
+        {% if perms.peerlearn.view_category or perms.peerlearn.change_category %}
+          <article class="peerlearn-chart-card" aria-labelledby="peerlearn-category-title">
+            <h3 id="peerlearn-category-title">Skills by Category</h3>
+            {% if dashboard_data.category_chart %}
+              <div class="peerlearn-bar-chart">
+                {% for item in dashboard_data.category_chart %}
+                  <div class="peerlearn-bar-row">
+                    <span class="peerlearn-bar-label">{{ item.label }}</span>
+                    <span class="peerlearn-bar-track" aria-hidden="true">
+                      <span class="peerlearn-bar-fill peerlearn-bar-fill-category" style="width: {{ item.width }}%"></span>
+                    </span>
+                    <strong class="peerlearn-bar-value">{{ item.count }}</strong>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="peerlearn-empty-state">No categories yet.</p>
+            {% endif %}
+          </article>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="peerlearn-dashboard-section" aria-labelledby="peerlearn-recent-title">
+    <div class="peerlearn-section-heading">
+      <h2 id="peerlearn-recent-title">Recent Activity</h2>
+      <p>The latest session requests and skill offers.</p>
+    </div>
+    <div class="peerlearn-recent-grid">
+      {% if perms.peerlearn.view_sessionrequest or perms.peerlearn.change_sessionrequest %}
+        <article class="peerlearn-activity-card" aria-labelledby="peerlearn-recent-sessions-title">
+          <h3 id="peerlearn-recent-sessions-title">Latest Session Requests</h3>
+          {% if dashboard_data.recent_requests %}
+            <ol class="peerlearn-activity-list">
+              {% for item in dashboard_data.recent_requests %}
+                <li>
+                  <div>
+                    <a href="{{ item.url }}">{{ item.skill }}</a>
+                    <p>{{ item.learner }} with {{ item.teacher }}</p>
+                    <p>{{ item.session_date|date:"M j, Y" }} at {{ item.session_time|time:"g:i A" }}</p>
+                  </div>
+                  <span class="peerlearn-status peerlearn-status-{{ item.status_key }}">{{ item.status }}</span>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="peerlearn-empty-state">No session requests yet.</p>
+          {% endif %}
+        </article>
+      {% endif %}
+
+      {% if perms.peerlearn.view_skilloffer or perms.peerlearn.change_skilloffer %}
+        <article class="peerlearn-activity-card" aria-labelledby="peerlearn-recent-offers-title">
+          <h3 id="peerlearn-recent-offers-title">Recently Added Skill Offers</h3>
+          {% if dashboard_data.recent_offers %}
+            <ol class="peerlearn-activity-list">
+              {% for item in dashboard_data.recent_offers %}
+                <li>
+                  <div>
+                    <a href="{{ item.url }}">{{ item.skill }}</a>
+                    <p>Offered by {{ item.teacher }} · {{ item.level }}</p>
+                    <p>{{ item.duration }} minutes · {{ item.created_at|date:"M j, Y" }}</p>
+                  </div>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="peerlearn-empty-state">No skill offers yet.</p>
+          {% endif %}
+        </article>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="peerlearn-dashboard-section" aria-labelledby="peerlearn-actions-title">
+    <div class="peerlearn-section-heading">
+      <h2 id="peerlearn-actions-title">Quick Actions</h2>
+      <p>Jump directly to common management tasks.</p>
+    </div>
+    <div class="peerlearn-quick-actions">
+      {% if perms.auth.view_user or perms.auth.change_user %}
+        <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{% url 'admin:auth_user_changelist' %}">Manage Users</a>
+      {% elif perms.auth.add_user %}
+        <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{% url 'admin:auth_user_add' %}">Manage Users</a>
+      {% endif %}
+      {% if perms.peerlearn.view_skill or perms.peerlearn.change_skill %}
+        <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{% url 'admin:peerlearn_skill_changelist' %}">Manage Skills</a>
+      {% elif perms.peerlearn.add_skill %}
+        <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{% url 'admin:peerlearn_skill_add' %}">Manage Skills</a>
+      {% endif %}
+      {% if perms.peerlearn.view_category or perms.peerlearn.change_category %}
+        <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{% url 'admin:peerlearn_category_changelist' %}">Manage Categories</a>
+      {% elif perms.peerlearn.add_category %}
+        <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{% url 'admin:peerlearn_category_add' %}">Manage Categories</a>
+      {% endif %}
+      {% if perms.peerlearn.view_sessionrequest or perms.peerlearn.change_sessionrequest %}
+        <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{% url 'admin:peerlearn_sessionrequest_changelist' %}">Manage Session Requests</a>
+      {% elif perms.peerlearn.add_sessionrequest %}
+        <a class="peerlearn-admin-button peerlearn-admin-button-secondary" href="{% url 'admin:peerlearn_sessionrequest_add' %}">Manage Session Requests</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% for app in app_list %}
+    {% if app.app_label == "auth" %}
+      <section class="peerlearn-dashboard-section peerlearn-auth-section">
+        <h2>Users and Groups</h2>
+        <h3>{{ app.name }}</h3>
+        <div class="peerlearn-auth-links">
+          {% for model in app.models %}
+            <div class="peerlearn-auth-link">
+              <strong>{{ model.name }}</strong>
+              <span>
+                {% if model.add_url %}<a href="{{ model.add_url }}">Add New</a>{% endif %}
+                {% if model.add_url and model.admin_url %} · {% endif %}
+                {% if model.admin_url %}<a href="{{ model.admin_url }}">View All</a>{% endif %}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+
+  <section class="peerlearn-dashboard-section peerlearn-recent-actions">
+    <h2>Recent Admin Actions</h2>
+    {% get_admin_log 10 as admin_log for_user user %}
+    {% if admin_log %}
+      <ul class="peerlearn-recent-list">
+        {% for entry in admin_log %}
+          <li class="peerlearn-recent-item">
+            {% if entry.is_deletion or not entry.get_admin_url %}
+              <strong>{{ entry.object_repr }}</strong>
+            {% else %}
+              <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+            {% endif %}
+            <span>
+              {% if entry.is_addition %}{% translate "Added" %}
+              {% elif entry.is_change %}{% translate "Changed" %}
+              {% elif entry.is_deletion %}{% translate "Deleted" %}{% endif %}
+              {% if entry.content_type %} · {{ entry.content_type.name|capfirst }}{% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{% translate "No recent actions." %}</p>
+    {% endif %}
+  </section>
+
+  <details class="peerlearn-admin-fallback">
+    <summary>Browse all registered admin models</summary>
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+  </details>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'peerlearn/base.html' %}
+{% load static %}
+{% block title %}PeerLearn — Learn from students, teach what you know{% endblock %}
+
+{% block content %}
+
+    {# Shown only to a returning visitor. The values come from the visit cookies. #}
+    {% if welcome_back %}
+      <ul class="messages container" role="status">
+        <li class="message">
+          Welcome back! Last time you were on
+          <a class="table-link" href="{% url welcome_back.name %}">{{ welcome_back.title }}</a>
+          ({{ welcome_back.when|date:"d M Y, H:i" }}).
+        </li>
+      </ul>
+    {% endif %}
+
+    <!-- ========== HERO SECTION ========== -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-text">
+          <h1>Teach what you know. Learn what you don't.</h1>
+          <p>
+            PeerLearn is a campus platform where students trade skills instead of money.
+            Book a session with a classmate who can teach you guitar, Python, French, or
+            calculus — and pay them back the same way you earned it: by teaching someone else.
+          </p>
+          <a href="{% url 'skills' %}" class="btn btn-primary">Explore Skills</a>
+          <a href="{% url 'session' %}" class="btn btn-secondary">Offer a Session</a>
+        </div>
+
+        <figure class="hero-figure">
+          <img src="{% static 'peerlearn/images/peer-learning.svg' %}" alt="Illustration of two students exchanging skills with one another">
+          <figcaption>Every session is a two-way exchange of knowledge.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ========== WHAT IS PEER LEARNING ========== -->
+    <section>
+      <div class="container">
+        <h2>What is peer learning?</h2>
+        <p class="section-intro">
+          Peer learning means students teaching students. Instead of hiring a tutor or
+          paying for a course, you learn directly from a classmate who already has the
+          skill — and you get to pass on something you know in return. It's informal,
+          flexible, and built entirely around the student community.
+        </p>
+
+        <article>
+          <h3>Why it works on campus</h3>
+          <p>
+            Every student already has something worth teaching, whether it's a programming
+            language, a musical instrument, a second language, or exam-ready math tricks.
+            PeerLearn simply makes it easy to find each other.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== TIME-CREDIT EXPLANATION ========== -->
+    <section class="alt-bg">
+      <div class="container">
+        <h2>How the time-credit system works</h2>
+        <p class="section-intro">
+          PeerLearn doesn't use money. It uses time credits — a simple way to keep the
+          exchange fair for everyone.
+        </p>
+
+        <ol class="styled-list numbered">
+          <li>Teach a one-hour session and earn 1 time credit.</li>
+          <li>Spend 1 time credit to book a one-hour session with someone else.</li>
+          <li>Credits carry over, so you can teach now and learn later, or the other way around.</li>
+        </ol>
+
+        <aside class="callout">
+          <h3>In short</h3>
+          <p>Teach for 1 hour, earn 1 credit. Use 1 credit to learn from another student for 1 hour.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========== HOW IT WORKS ========== -->
+    <section>
+      <div class="container">
+        <h2>How it works</h2>
+        <ul class="styled-list">
+          <li><strong>Create a profile</strong> listing the skills you can teach.</li>
+          <li><strong>Browse</strong> the Explore Skills page to find someone to learn from.</li>
+          <li><strong>Book a session</strong> using your time credits, or offer one to earn more.</li>
+          <li><strong>Meet up</strong> on campus or online and exchange knowledge.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== POPULAR SKILLS (read from the database by the home view) ========== -->
+    <section class="alt-bg">
+      <div class="container">
+        <h2>Popular skills on campus</h2>
+        <p class="section-intro">
+          {% if offer_count %}
+            <strong>{{ offer_count }}</strong> skill{{ offer_count|pluralize }} currently offered by students. Here are the newest.
+          {% else %}
+            Skills offered by students will appear here.
+          {% endif %}
+        </p>
+
+        <div class="card-grid">
+          {% for offer in recent_offers %}
+          <article class="card">
+            <span class="tag">{{ offer.get_category_display }}</span>
+            <img src="{{ offer.image_url }}" alt="Illustration for {{ offer.get_category_display }}">
+            <h3>{{ offer.skill_name }}</h3>
+            <p class="card-meta">
+              Taught by {{ offer.student_name }} &middot; {{ offer.get_duration_minutes_display }} &middot; {{ offer.time_credits }}
+            </p>
+            <p>{{ offer.description|default:"Book a session to find out more." }}</p>
+          </article>
+          {% empty %}
+          <p>No skills have been offered yet. <a href="{% url 'skill_create' %}">Be the first to offer one!</a></p>
+          {% endfor %}
+        </div>
+
+        {% if offer_count > 3 %}
+          <p class="table-actions section-gap">
+            <a href="{% url 'skills' %}" class="btn btn-secondary">See all {{ offer_count }} skills</a>
+          </p>
+        {% endif %}
+      </div>
+    </section>
+
+{% endblock %}

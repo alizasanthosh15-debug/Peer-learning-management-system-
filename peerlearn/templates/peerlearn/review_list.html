@@ -1,0 +1,63 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Reviews — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Reviews</h1>
+      <p class="section-intro">Read feedback about completed PeerLearn sessions.</p>
+
+      {% if can_add_review %}
+        <p class="table-actions">
+          <a href="{% url 'review_add' %}" class="btn btn-primary">Add Review</a>
+        </p>
+      {% endif %}
+
+      <div class="table-wrapper">
+        <table>
+          <caption>Completed session reviews</caption>
+          <thead>
+            <tr>
+              <th scope="col">Session</th>
+              <th scope="col">Rating</th>
+              <th scope="col">Written feedback</th>
+              <th scope="col">Reviewer</th>
+              <th scope="col">Reviewed on</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for review in reviews %}
+              <tr>
+                <td>
+                  {{ review.session_request.skill }}
+                  <small class="cell-note">{{ review.session_request.session_date|date:"d M Y" }}</small>
+                </td>
+                <td>
+                  <span class="review-stars" role="img" aria-label="{{ review.rating }} out of 5 stars">
+                    {% for star_value in star_values %}
+                      <span class="{% if star_value <= review.rating %}is-filled{% else %}is-empty{% endif %}" aria-hidden="true">★</span>
+                    {% endfor %}
+                  </span>
+                </td>
+                <td>{{ review.comment|default:"—" }}</td>
+                <td>{{ review.session_request.learner.get_full_name|default:review.session_request.learner.username }}</td>
+                <td>{{ review.created_at|date:"d M Y" }}</td>
+                <td>
+                  {% if user.is_staff or review.session_request.learner_id == user.id %}
+                    <a class="table-link" href="{% url 'review_edit' review.pk %}">Edit</a> |
+                    <a class="table-link" href="{% url 'review_delete' review.pk %}">Delete</a>
+                  {% else %}
+                    &mdash;
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">No reviews have been added yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

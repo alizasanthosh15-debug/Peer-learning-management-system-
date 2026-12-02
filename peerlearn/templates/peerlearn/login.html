@@ -1,0 +1,55 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Log in — PeerLearn{% endblock %}
+
+{% block content %}
+    <section>
+      <div class="container">
+        <h1>Log in</h1>
+        <p class="section-intro">Choose how you want to log in, then enter your username and password.</p>
+
+        {% if form.errors %}
+          <div class="form-feedback error" role="alert">
+            {% for error in form.non_field_errors %}{{ error }}{% empty %}Please check your username and password and try again.{% endfor %}
+          </div>
+        {% endif %}
+
+        <form class="session-form" method="post" action="{% url 'login' %}">
+          {% csrf_token %}
+          {# 'next' tells Django where to send a student after login (set by @login_required) #}
+          <input type="hidden" name="next" value="{{ next }}">
+
+          <!-- Student / Admin switch: two radio buttons styled as a toggle -->
+          <div class="role-block">
+            <span class="role-label">Log in as</span>
+            <div class="role-switch" role="radiogroup" aria-label="Log in as">
+              <label class="role-option">
+                <input type="radio" name="login_as" value="user" {% if form.login_as.value != 'admin' %}checked{% endif %}>
+                <span>Student</span>
+              </label>
+              <label class="role-option">
+                <input type="radio" name="login_as" value="admin" {% if form.login_as.value == 'admin' %}checked{% endif %}>
+                <span>Admin</span>
+              </label>
+            </div>
+            <p class="role-hint">Admin login is only for staff accounts and opens the admin dashboard.</p>
+          </div>
+
+          <div class="form-row">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+          </div>
+
+          <div class="form-row">
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Log in</button>
+          </div>
+        </form>
+
+        <p class="auth-note">New to PeerLearn? <a href="{% url 'signup' %}">Create a student account</a>.</p>
+      </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}{% if editing %}Edit Session Request{% else %}Request Session{% endif %} — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      {% if editing %}
+        <h1>Edit Session Request</h1>
+        <p class="section-intro">
+          Update your Pending request for {{ offer.skill.name }} with
+          {{ offer.teacher.get_full_name|default:offer.teacher.username }}.
+        </p>
+      {% else %}
+        <h1>Request a Session</h1>
+        <p class="section-intro">
+          Request {{ offer.skill.name }} with
+          {{ offer.teacher.get_full_name|default:offer.teacher.username }}.
+          Your request will start as Pending.
+        </p>
+      {% endif %}
+
+      <form class="session-form" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+          <div class="form-row">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+
+        <div class="form-actions">
+          {% if editing %}
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{% url 'my_session_requests' %}" class="btn btn-secondary">Cancel</a>
+          {% else %}
+            <button type="submit" class="btn btn-primary">Send Session Request</button>
+            <a href="{% url 'skills' %}" class="btn btn-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

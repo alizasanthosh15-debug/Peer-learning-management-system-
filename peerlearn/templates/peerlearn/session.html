@@ -1,0 +1,160 @@
+{% extends 'peerlearn/base.html' %}
+{% load static %}
+{% block title %}Book or Offer a Session — PeerLearn{% endblock %}
+
+{% block content %}
+    <section>
+      <div class="container">
+        <h1>Book or Offer a Session</h1>
+        <p class="section-intro">
+          Fill in the details below to request a learning session or offer one to teach.
+        </p>
+
+        <p class="notice">
+          <strong>Prototype notice.</strong> Your request is checked in the browser (JavaScript)
+          and again on the server (Django), then saved to the PeerLearn database. Time-credit
+          deduction, matching with another student and confirmation emails are not built yet
+          and will come in a later stage.
+        </p>
+
+        {# novalidate: script.js and Django do the checking, not the browser's popups. #}
+        {# The csrf_token tag below is required in every POST form. #}
+        <form class="session-form" id="session-form" action="{% url 'session' %}" method="post" novalidate>
+          {% csrf_token %}
+
+          <div class="form-row">
+            <label for="student-name">Full name</label>
+            {{ form.student_name }}
+          </div>
+
+          <div class="form-row">
+            <label for="email">College email</label>
+            {{ form.email }}
+          </div>
+
+          <div class="form-row">
+            <label for="skill">Skill <span class="hint">(choose a listed skill or type your own)</span></label>
+            {{ form.skill }}
+            {# The Skill box points to this list with its list="skill-options" attribute #}
+            <datalist id="skill-options">
+              {% for name in skill_names %}<option value="{{ name }}">{% endfor %}
+            </datalist>
+          </div>
+
+          <div class="form-row">
+            <label for="category">Skill category</label>
+            {{ form.category }}
+          </div>
+
+          <fieldset>
+            <legend>Session type</legend>
+            <div class="radio-group">
+              <label><input type="radio" name="session_type" value="book" {% if form.session_type.value != 'offer' %}checked{% endif %}> I want to book (learn)</label>
+              <label><input type="radio" name="session_type" value="offer" {% if form.session_type.value == 'offer' %}checked{% endif %}> I want to offer (teach)</label>
+            </div>
+          </fieldset>
+
+          <div class="form-row">
+            <label for="session-date">Preferred date</label>
+            {{ form.session_date }}
+          </div>
+
+          <div class="form-row">
+            <label for="session-time">Preferred time</label>
+            {{ form.session_time }}
+          </div>
+
+          <div class="form-row">
+            <label for="duration">Duration</label>
+            {{ form.duration_minutes }}
+          </div>
+
+          <fieldset>
+            <legend>Preferred learning mode</legend>
+            <div class="checkbox-group">
+              <label>{{ form.mode_in_person }} In person on campus</label>
+              <label>{{ form.mode_online }} Online video call</label>
+            </div>
+          </fieldset>
+
+          <div class="form-row">
+            <label for="message">Message / description <span class="hint">(optional)</span></label>
+            {{ form.message }}
+          </div>
+
+          <!-- Filled by Django when the server finds errors, or by script.js for browser-side errors -->
+          <div id="form-errors" class="form-feedback error {% if not form.errors %}hidden{% endif %}" role="alert">
+            {% if form.errors %}
+              <strong>Please fix the following before submitting:</strong>
+              <ul>
+                {% for field in form %}{% for error in field.errors %}
+                  <li>{{ field.label }}: {{ error }}</li>
+                {% endfor %}{% endfor %}
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit request</button>
+            <button type="reset" id="reset-btn" class="btn btn-secondary">Reset form</button>
+          </div>
+
+        </form>
+
+        <!-- ========== The logged-in user's saved requests (read from the database) ========== -->
+        <h2 class="section-gap">
+          Your session requests
+          <a class="table-link" href="{% url 'my_session_requests' %}">View all</a>
+        </h2>
+        {% if my_requests %}
+          <div class="table-wrapper">
+            <table>
+              <caption>Requests you have submitted</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Teacher</th>
+                  <th scope="col">Skill</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Duration</th>
+                  <th scope="col">Mode</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in my_requests %}
+                <tr>
+                  <td>{{ item.offer.teacher.get_full_name|default:item.offer.teacher.username }}</td>
+                  <td>{{ item.skill }}</td>
+                  <td>{{ item.get_category_display }}</td>
+                  <td>{{ item.session_date|date:"d M Y" }}</td>
+                  <td>{{ item.session_time|time:"H:i" }}</td>
+                  <td>{{ item.duration_minutes }} minutes</td>
+                  <td>{{ item.get_mode_display }}</td>
+                  <td><strong>{{ item.get_status_display }}</strong></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p>You haven't submitted any requests yet.</p>
+        {% endif %}
+
+        <aside class="callout">
+          <h3>What happens next?</h3>
+          <p>
+            In the full version of PeerLearn, submitting this form will check your time-credit
+            balance, notify the other student, and confirm the session automatically.
+          </p>
+        </aside>
+      </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+  <!-- defer: run only after the page has been parsed -->
+  <script src="{% static 'peerlearn/js/script.js' %}" defer></script>
+{% endblock %}

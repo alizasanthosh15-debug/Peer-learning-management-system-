@@ -1,0 +1,46 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Categories — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Categories</h1>
+      <p class="section-intro">Browse the categories available for PeerLearn skills.</p>
+
+      {% if user.is_staff %}
+        <p class="table-actions">
+          <a href="{% url 'category_add' %}" class="btn btn-primary">Add Category</a>
+        </p>
+      {% endif %}
+
+      <div class="table-wrapper">
+        <table>
+          <caption>Available categories</caption>
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              {% if user.is_staff %}<th scope="col">Actions</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for category in categories %}
+              <tr>
+                <td>{{ category.name }}</td>
+                {% if user.is_staff %}
+                  <td>
+                    <a class="table-link" href="{% url 'category_edit' category.pk %}">Edit</a> |
+                    <a class="table-link" href="{% url 'category_delete' category.pk %}">Delete</a>
+                  </td>
+                {% endif %}
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="{% if user.is_staff %}2{% else %}1{% endif %}">No categories have been added yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

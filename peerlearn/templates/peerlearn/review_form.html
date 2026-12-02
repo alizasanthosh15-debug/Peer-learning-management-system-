@@ -1,0 +1,56 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}{{ heading }} — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>{{ heading }}</h1>
+      {% if review %}
+        <p class="section-intro">
+          Review for {{ review.session_request.skill }} on
+          {{ review.session_request.session_date|date:"d M Y" }}.
+        </p>
+      {% elif not eligible_sessions_available %}
+        <p class="notice">
+          Reviews can only be added for completed sessions that do not already have a review.
+        </p>
+      {% endif %}
+      <form class="session-form" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% if form.session_request.is_hidden %}
+          {{ form.session_request }}
+          {{ form.session_request.errors }}
+        {% else %}
+          <div class="form-row">
+            <label for="{{ form.session_request.id_for_label }}">{{ form.session_request.label }}</label>
+            {{ form.session_request }}
+            {{ form.session_request.errors }}
+          </div>
+        {% endif %}
+        <div class="form-row">
+          <span class="star-rating-label" id="rating-label">{{ form.rating.label }}</span>
+          <div class="star-rating" role="radiogroup" aria-labelledby="rating-label">
+            {% for radio in form.rating %}
+              {{ radio.tag }}
+              <label for="{{ radio.id_for_label }}" title="{{ radio.choice_label }}">
+                <span class="visually-hidden">{{ radio.choice_label }}</span>
+                <span aria-hidden="true">★</span>
+              </label>
+            {% endfor %}
+          </div>
+          {{ form.rating.errors }}
+        </div>
+        <div class="form-row">
+          <label for="{{ form.comment.id_for_label }}">{{ form.comment.label }}</label>
+          {{ form.comment }}
+          {{ form.comment.errors }}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+          <a href="{% url 'review_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

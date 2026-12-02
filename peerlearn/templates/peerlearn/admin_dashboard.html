@@ -1,0 +1,41 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Admin Dashboard — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Admin Dashboard</h1>
+      <p class="section-intro">Overview of PeerLearn records and shortcuts to manage each table.</p>
+
+      <div class="card-grid">
+        {% for item in counts %}
+          <article class="card">
+            <h2>{{ item.count }}</h2>
+            <p>{{ item.label }}</p>
+            <a class="table-link" href="{{ item.url }}">Manage {{ item.label }}</a>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="alt-bg">
+    <div class="container">
+      <h2>Recent Records</h2>
+      <div class="card-grid">
+        {% for heading, records in recent_records %}
+          <article class="card">
+            <h3>{{ heading }}</h3>
+            <ul class="styled-list">
+              {% for record in records %}
+                <li>{{ record }}</li>
+              {% empty %}
+                <li>No records yet.</li>
+              {% endfor %}
+            </ul>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

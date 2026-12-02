@@ -1,0 +1,118 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}My Dashboard — PeerLearn{% endblock %}
+
+{% block content %}
+    <section>
+      <div class="container">
+        <h1>My Dashboard</h1>
+        <p class="section-intro">
+          Hi {{ user.get_full_name|default:user.username }}. This page shows only <strong>your own</strong>
+          skills and session requests. Other students cannot see it.
+        </p>
+        {% if not user.is_staff %}
+          <p class="table-actions">
+            <a class="btn btn-secondary" href="{% url 'incoming_session_requests' %}">Incoming Session Requests</a>
+            <a class="btn btn-secondary" href="{% url 'my_session_requests' %}">My Session Requests</a>
+          </p>
+        {% endif %}
+
+        <!-- ========== Session information (kept in the user's Django session) ========== -->
+        <aside class="callout">
+          <h3>Your session</h3>
+          <p>
+            Logged in as <strong>{{ user.get_full_name|default:user.username }}</strong>
+            ({{ user.username }}){% if user.last_login %} since {{ user.last_login|date:"d M Y, H:i" }}{% endif %}.
+            Pages viewed in this session: <strong>{{ page_views }}</strong>.
+            You are logged out automatically after {{ session_minutes }} minutes of inactivity.
+          </p>
+          {% if recent_pages %}
+            <p><strong>Recently visited pages</strong></p>
+            <ul class="styled-list">
+              {% for entry in recent_pages %}
+                <li><a class="table-link" href="{% url entry.name %}">{{ entry.title }}</a> &mdash; {{ entry.when }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p>No pages recorded yet. Browse around and they will appear here.</p>
+          {% endif %}
+        </aside>
+
+        <!-- ========== My skill offers (filtered by owner in the view) ========== -->
+        <h2>My skill offers ({{ my_offers|length }})</h2>
+        {% if my_offers %}
+          <div class="table-wrapper">
+            <table>
+              <caption>Skills you are offering to teach</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Skill</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Level</th>
+                  <th scope="col">Duration</th>
+                  <th scope="col">Time Credits</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for offer in my_offers %}
+                <tr>
+                  <td>
+                    {{ offer.skill_name }}
+                    {% if offer.description %}<small class="cell-note">{{ offer.description }}</small>{% endif %}
+                  </td>
+                  <td>{{ offer.get_category_display }}</td>
+                  <td>{{ offer.get_level_display }}</td>
+                  <td>{{ offer.get_duration_minutes_display }}</td>
+                  <td>{{ offer.time_credits }}</td>
+                  <td>
+                    <a class="table-link" href="{% url 'skill_update' offer.pk %}">Edit</a> |
+                    <a class="table-link" href="{% url 'skill_delete' offer.pk %}">Delete</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p>You haven't offered any skills yet. <a href="{% url 'skill_create' %}">Offer your first skill</a>.</p>
+        {% endif %}
+
+        <!-- ========== My session requests (filtered by user in the view) ========== -->
+        <h2 class="section-gap">
+          My session requests ({{ my_requests|length }})
+          <a class="table-link" href="{% url 'my_session_requests' %}">View all</a>
+        </h2>
+        {% if my_requests %}
+          <div class="table-wrapper">
+            <table>
+              <caption>Session requests you have submitted</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Skill</th>
+                  <th scope="col">Teacher</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Mode</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in my_requests %}
+                <tr>
+                  <td>{{ item.offer.skill.name }}</td>
+                  <td>{{ item.offer.teacher.get_full_name|default:item.offer.teacher.username }}</td>
+                  <td>{{ item.session_date|date:"d M Y" }}</td>
+                  <td>{{ item.session_time|time:"H:i" }}</td>
+                  <td>{{ item.get_mode_display }}</td>
+                  <td><strong>{{ item.get_status_display }}</strong></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p>You haven't submitted any session requests yet. <a href="{% url 'session' %}">Book or offer a session</a>.</p>
+        {% endif %}
+      </div>
+    </section>
+{% endblock %}

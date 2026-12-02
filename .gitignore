@@ -1,0 +1,7 @@
+# Local-only files that must not be committed
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+media/

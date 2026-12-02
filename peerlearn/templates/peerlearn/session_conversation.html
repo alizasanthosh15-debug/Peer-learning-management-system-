@@ -1,0 +1,85 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Session Conversation — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Session Conversation</h1>
+      <p class="section-intro">
+        {{ session_request.offer.skill.name }} with
+        {{ session_request.offer.teacher.get_full_name|default:session_request.offer.teacher.username }}.
+        Session: {{ session_request.session_date|date:"d M Y" }} at {{ session_request.session_time|time:"H:i" }}
+        ({{ session_request.get_mode_display }}).
+        Status: <strong>{{ session_request.get_status_display }}</strong>
+      </p>
+
+      <aside class="callout">
+        <h2>Original request message</h2>
+        <p><strong>{{ session_request.learner.get_full_name|default:session_request.learner.username }}</strong></p>
+        <p>{{ session_request.message|default:"No initial message was added." }}</p>
+      </aside>
+
+      <h2 class="section-gap">Messages</h2>
+      {% if thread_messages %}
+        <div class="table-wrapper">
+          <table>
+            <caption>Conversation history</caption>
+            <thead>
+              <tr>
+                <th scope="col">From</th>
+                <th scope="col">Message</th>
+                <th scope="col">Sent</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in thread_messages %}
+                <tr>
+                  <td>{{ item.sender.get_full_name|default:item.sender.username }}</td>
+                  <td>{{ item.message|linebreaksbr }}</td>
+                  <td>{{ item.created_at|date:"d M Y, H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p>No replies yet. Send the first follow-up message below.</p>
+      {% endif %}
+
+      <h2 class="section-gap">Session materials</h2>
+      {% if session_request.files.all %}
+        <ul class="styled-list">
+          {% for attachment in session_request.files.all %}
+            <li>
+              <a class="table-link" href="{% url 'file_download' attachment.pk %}">{{ attachment.original_name }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No materials attached yet.</p>
+      {% endif %}
+      <p>
+        <a class="btn btn-secondary" href="{% url 'files' %}?session_request={{ session_request.pk }}">Upload session material</a>
+      </p>
+
+      <h2 class="section-gap">Send a message</h2>
+      <form class="session-form" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="form-row">
+          <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+          {{ form.message }}
+          {{ form.message.errors }}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Send message</button>
+          {% if user.pk == session_request.learner_id %}
+            <a class="btn btn-secondary" href="{% url 'my_session_requests' %}">Back to my requests</a>
+          {% else %}
+            <a class="btn btn-secondary" href="{% url 'incoming_session_requests' %}">Back to incoming requests</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

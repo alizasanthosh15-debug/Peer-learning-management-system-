@@ -1,0 +1,19 @@
+{% extends 'peerlearn/base.html' %}
+{% block title %}Delete Review — PeerLearn{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="container">
+      <h1>Delete this review?</h1>
+      <p class="section-intro">
+        You are about to delete a {{ review.rating }}/5 review for
+        <strong>{{ review.session_request.skill }}</strong>. This cannot be undone.
+      </p>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a href="{% url 'review_list' %}" class="btn btn-secondary">Cancel</a>
+      </form>
+    </div>
+  </section>
+{% endblock %}
